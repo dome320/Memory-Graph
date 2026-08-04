@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
-import { createMemory, fetchGraph } from "./api";
+import { createMemory, fetchGraph, resetGraph } from "./api";
 import { AddMemoryForm } from "./components/AddMemoryForm";
 import {
   EvidencePanel,
@@ -15,6 +15,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selection, setSelection] = useState<GraphSelection | null>(null);
+  const [resetting, setResetting] = useState(false);
 
   const loadGraph = useCallback(async () => {
     const data = await fetchGraph();
@@ -54,6 +55,29 @@ function App() {
     setError(null);
   }
 
+  async function handleResetGraph() {
+    const hasData =
+      (graph?.memories.length ?? 0) > 0 ||
+      (graph?.entities.length ?? 0) > 0;
+    if (!hasData) return;
+    const confirmed = window.confirm(
+      "Clear the entire graph? This deletes all memories, entities, and relationships.",
+    );
+    if (!confirmed) return;
+
+    setResetting(true);
+    setError(null);
+    try {
+      const empty = await resetGraph();
+      setGraph(empty);
+      setSelection(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to reset graph");
+    } finally {
+      setResetting(false);
+    }
+  }
+
   return (
     <main className="app">
       <header className="app-header">
@@ -68,14 +92,28 @@ function App() {
         <aside className="sidebar">
           <AddMemoryForm disabled={loading} onSubmit={handleAddMemory} />
           {graph && (
-            <p className="stats">
-              {graph.memories.length} memor
-              {graph.memories.length === 1 ? "y" : "ies"} ·{" "}
-              {graph.entities.length} entit
-              {graph.entities.length === 1 ? "y" : "ies"} ·{" "}
-              {graph.relationships.length} relationship
-              {graph.relationships.length === 1 ? "" : "s"}
-            </p>
+            <div className="stats-row">
+              <p className="stats">
+                {graph.memories.length} memor
+                {graph.memories.length === 1 ? "y" : "ies"} ·{" "}
+                {graph.entities.length} entit
+                {graph.entities.length === 1 ? "y" : "ies"} ·{" "}
+                {graph.relationships.length} relationship
+                {graph.relationships.length === 1 ? "" : "s"}
+              </p>
+              <button
+                type="button"
+                className="reset-graph"
+                disabled={
+                  resetting ||
+                  loading ||
+                  (graph.memories.length === 0 && graph.entities.length === 0)
+                }
+                onClick={() => void handleResetGraph()}
+              >
+                {resetting ? "Clearing…" : "Reset graph"}
+              </button>
+            </div>
           )}
           {error && (
             <p className="error">

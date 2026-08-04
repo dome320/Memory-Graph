@@ -4,8 +4,9 @@ import {
   getGraph,
   IngestError,
   ingestMemory,
+  resetGraph,
 } from "../services/ingestMemory.js";
-import { uploadMemoryImage } from "../uploads.js";
+import { clearUploads, uploadMemoryImage } from "../uploads.js";
 
 export const memoriesRouter = Router();
 export const graphRouter = Router();
@@ -63,5 +64,16 @@ graphRouter.get("/", async (_req, res) => {
   } catch (error) {
     console.error("GET /api/graph failed:", error);
     res.status(500).json({ error: "Failed to load graph." });
+  }
+});
+
+graphRouter.delete("/", async (_req, res) => {
+  try {
+    const graph = await resetGraph();
+    await clearUploads();
+    res.json(graph);
+  } catch (error) {
+    console.error("DELETE /api/graph failed:", error);
+    res.status(500).json({ error: "Failed to reset graph." });
   }
 });

@@ -137,6 +137,33 @@ h1 {
   color: var(--muted);
 }
 
+.stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.reset-graph {
+  flex-shrink: 0;
+  border: 1px solid #a33;
+  background: transparent;
+  color: #a33;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.reset-graph:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.reset-graph:not(:disabled):hover {
+  background: #a33;
+  color: #fff;
+}
+
 .evidence-panel {
   background: var(--panel);
   border: 1px solid var(--border);

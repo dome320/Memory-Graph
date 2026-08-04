@@ -9,6 +9,15 @@ export async function fetchGraph(): Promise<GraphPayload> {
   return res.json() as Promise<GraphPayload>;
 }
 
+export async function resetGraph(): Promise<GraphPayload> {
+  const res = await fetch("/api/graph", { method: "DELETE" });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(body?.error ?? `Failed to reset graph (${res.status})`);
+  }
+  return res.json() as Promise<GraphPayload>;
+}
+
 export async function createMemory(input: {
   text?: string;
   image?: File | null;

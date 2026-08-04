@@ -74,3 +74,17 @@ export function resolveUploadPath(storedName: string): string {
   const base = path.basename(storedName);
   return path.join(UPLOADS_DIR, base);
 }
+
+/** Delete uploaded image files (keeps the uploads directory). */
+export async function clearUploads(): Promise<void> {
+  const entries = await fs.promises.readdir(UPLOADS_DIR, {
+    withFileTypes: true,
+  });
+  await Promise.all(
+    entries.map(async (entry) => {
+      if (!entry.isFile()) return;
+      if (entry.name === ".gitkeep") return;
+      await fs.promises.unlink(path.join(UPLOADS_DIR, entry.name));
+    }),
+  );
+}

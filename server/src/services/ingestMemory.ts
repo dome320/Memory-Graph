@@ -39,6 +39,19 @@ export async function getGraph(): Promise<GraphPayload> {
   return { memories, entities, relationships };
 }
 
+/** Wipe all graph data (memories, entities, aliases, relationships). */
+export async function resetGraph(): Promise<GraphPayload> {
+  await pool.query(`
+    TRUNCATE TABLE
+      relationships,
+      entity_aliases,
+      entities,
+      memories
+    RESTART IDENTITY CASCADE
+  `);
+  return getGraph();
+}
+
 export async function ingestMemory(input: {
   text?: string | null;
   image_path?: string | null;
